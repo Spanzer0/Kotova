@@ -28,12 +28,12 @@ const employees = [
 {id:1, nimi:"Testaaja Höttönen", vuorot:[
     {paivays: new Date(2026,10,14), tunnit:8},
     {paivays: new Date(2026,10,15), tunnit:8},
-    {paivays: new Date(2026,10,16), tunnit:8}
+    {paivays: new Date(2026,11,3), tunnit:8}
   ]},
   {id:2, nimi:"Testaaja Möttönen", vuorot:[
     {paivays: new Date(2026,10,22), tunnit:9},
-    {paivays: new Date(2026,10,26), tunnit:10},
-    {paivays: new Date(2026,10,30), tunnit:6}
+    {paivays: new Date(2026,11,1), tunnit:10},
+    {paivays: new Date(2026,11,2), tunnit:6}
   ]}
 ];
  
