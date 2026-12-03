@@ -28,12 +28,12 @@ const employees = [
 {id:1, nimi:"Testaaja Höttönen", vuorot:[
     {paivays: new Date(2026,10,14), tunnit:8},
     {paivays: new Date(2026,10,15), tunnit:8},
-    {paivays: new Date(2026,11,3), tunnit:8}
+    {paivays: new Date(2026,10,16), tunnit:8}
   ]},
   {id:2, nimi:"Testaaja Möttönen", vuorot:[
     {paivays: new Date(2026,10,22), tunnit:9},
-    {paivays: new Date(2026,11,1), tunnit:10},
-    {paivays: new Date(2026,11,2), tunnit:6}
+    {paivays: new Date(2026,10,23), tunnit:10},
+    {paivays: new Date(2026,10,24), tunnit:6}
   ]}
 ];
  
@@ -109,7 +109,7 @@ export default function Employeelist() {
   // data = lomakkeeseen syötetty String.
   function lisaaData(tunnus:number, data:string) {
     // päivitetään statessa tallessa oleva tämänhetkinen aika.
-    setNyt(new Date);
+    setNyt(new Date());
     // palataan jos lomakkeeseen ei syötetty mitään 
     if (data.trim() === "") return;
     // leikataan lomakkeeseen syötetyt tiedot ja luetaan päiväys vuorolle
@@ -121,6 +121,7 @@ export default function Employeelist() {
     );
     // luetaan työtunnit datasta
     const tunnit = Number(input[3]);
+    console.log(paivays)
     // tarkastetaan ettei kumpikaan vaadituista kentistä ole väärän tyyppinen
     // tai syötetty väärässä muodossa.
     if (isNaN(paivays.getTime()) || isNaN(tunnit)) return;
