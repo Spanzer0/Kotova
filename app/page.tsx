@@ -1,69 +1,172 @@
-import Image from "next/image";
+// visualisoi kokonaiset työtunnit viime, tässä ja ensi kuussa ja esittää ne.
+// useamman työntekijän samanaikainen näyttäminen mahdollista.
+// virheenhallinta oikea muoto lisätylle päiväykselle sekä vain yksi merkintä
+// per päiväys
 
-export default function Home() {
+"use client"
+import { useState } from "react";
+
+interface Tyontekija {
+  id: number;
+  nimi: string;
+  vuorot: {
+    paivays: Date;
+    tunnit: number;
+  }[];
+}
+// Hätäinen typescript korjaus, koska anytype ei ole hyväksyttävä.
+interface Tunnus {
+  tunnus:number
+}
+//Alkulista työntekijöistä
+const employees = [
+   {id:0, nimi:"Tero Testaaja", vuorot:[
+    {paivays: new Date(2026,10,2), tunnit:8},
+    {paivays: new Date(2026,10,6), tunnit:9},
+    {paivays: new Date(2026,10,7), tunnit:6}
+  ]},
+{id:1, nimi:"Testaaja Höttönen", vuorot:[
+    {paivays: new Date(2026,10,14), tunnit:8},
+    {paivays: new Date(2026,10,15), tunnit:8},
+    {paivays: new Date(2026,10,16), tunnit:8}
+  ]},
+  {id:2, nimi:"Testaaja Möttönen", vuorot:[
+    {paivays: new Date(2026,10,22), tunnit:9},
+    {paivays: new Date(2026,10,26), tunnit:10},
+    {paivays: new Date(2026,10,30), tunnit:6}
+  ]}
+];
+ 
+// Pääfunktio, joka luo listan työntekijöistä sekä näiden työtunneista.
+// return = renderöity lista työntekijöistä sekä vuoroista
+export default function Employeelist() {
+  // kaksi statea työntekijöistä sekä nykyisestä ajankohdasta, jotka kummatkin päivitetään kun uusi työvuoro lisätään
+  const [aikanyt, setNyt] = useState(new Date());
+  const [list, setList] = useState(
+    employees)
+  // luodaan varsinainen lista lukemalla listan state 
+  let listitems = list.map(emp => {
+    // Tässä sekä viime kuussa tehdyt työtunnit.
+    let kuukaudentunnit = 0;
+    let viimekuuntunnit = 0;
+    // viesti työntekijän tekemistä tunneista, oletusarvoisesti tunteja ei ole
+    // vielä tehty
+    let viesti = emp.nimi + " ei ole vielä tehtyjä tunteja.";
+    // käydään läpi työntekijän vuorot ja lasketaan viime sekä tämän kuun työtunnit 
+    emp.vuorot.map(vuoro => {
+      if (vuoro.paivays.getMonth() === aikanyt.getMonth() &&
+      vuoro.paivays.getFullYear() === aikanyt.getFullYear()) {
+        kuukaudentunnit += vuoro.tunnit;
+      } else if ( (vuoro.paivays.getMonth() < aikanyt.getMonth() &&
+      vuoro.paivays.getFullYear() === aikanyt.getFullYear())) {
+        viimekuuntunnit += vuoro.tunnit;
+      }
+      //lasketaan erotus ja asetetaan viesti sen mukaan onko tunteja kertynyt
+      //enemmän vai vähemmän
+      let erotus = kuukaudentunnit - viimekuuntunnit
+      if (erotus < 0) viesti = " on tehnyt " + Math.abs(erotus) +"h Vähemmän työtunteja kuin viime kuussa."
+      else if (erotus >= 0) viesti =" on tehnyt " + erotus +"h enemmän työtunteja kuin viime kuussa."
+    })
+    // palautetaan varsinainen renderöitävä sivun osa listaan
+    return(
+      <div>
+        <li>
+          {emp.nimi} {viesti}
+          <ul>
+            {emp.vuorot.map(vuoro => {
+              return(
+              <li>
+                {vuoro.paivays.getDate()+"/"+(vuoro.paivays.getMonth()+1)+"/"+vuoro.paivays.getFullYear()+" "+vuoro.tunnit+"h"} 
+              </li>)})
+            }
+            <li>Tunnit tässä kuussa {kuukaudentunnit}h.</li>
+          </ul>
+        </li>
+        <Lisays tunnus={emp.id}/>
+      </div>
+   )
+   }
+  )
+  // Aliohjelma, joka palauttaa lomakkeen johon työvuoro syötetään
+  // tunnus = työnyekijä id.
+  // return = renderöitävä osa lomakkeesta
+  function Lisays(tunnus:Tunnus) {
+    console.log(tunnus)
+    // Lukija lomakkeen datalle ja sen lähetys sen työntekijän vuorolistaan
+    // lähettävälle aliohjelmalle.
+  function handleSubmit(formData:FormData) {
+   const data = formData.get("vuoroData");
+   lisaaData(tunnus.tunnus, String(data));
+}
+  return(
+      <form action={handleSubmit}>
+      <input type="text" name="vuoroData"/>
+      <button type="submit">Lisää</button>
+      </form>
+      );
+}
+  // datan työntekijän vuorolistaan lisäävä aliohjelma.
+  // tunnus = työntekijän id.
+  // data = lomakkeeseen syötetty String.
+  function lisaaData(tunnus:number, data:string) {
+    // päivitetään statessa tallessa oleva tämänhetkinen aika.
+    setNyt(new Date);
+    // palataan jos lomakkeeseen ei syötetty mitään 
+    if (data.trim() === "") return;
+    // leikataan lomakkeeseen syötetyt tiedot ja luetaan päiväys vuorolle
+    const input = data.split("/");
+    const paivays = new Date(
+      Number(input[2]),
+      Number(input[1]) -1,
+      Number(input[0])
+    );
+    // luetaan työtunnit datasta
+    const tunnit = Number(input[3]);
+    // tarkastetaan ettei kumpikaan vaadituista kentistä ole väärän tyyppinen
+    // tai syötetty väärässä muodossa.
+    if (isNaN(paivays.getTime()) || isNaN(tunnit)) return;
+    // suoritetaan vuorojen päivitys statessa olevaan työntekijälistaan jos
+    // työntekijän id vastaa parametrina saatuun tunnukseen sekä samalle
+    // päivälle ei ole vielä merkitty työtunteja.
+    setList(prevList =>
+      prevList.map(emp => {
+        if (emp.id === tunnus && paivaEiMerkitty(paivays, emp)) {
+          return {
+            ...emp,
+            vuorot: [
+              ...emp.vuorot,
+              { paivays, tunnit }
+            ]
+          };
+        }
+        return emp;
+      })
+    );
+  }
+
+  // Tarkistetaan löytyykö parametrina saatu päivä jo parametrina saadun
+  // työntekijän vuorolistasta
+  // merkittypaiva = merkittävän vuoron päivämäärä.
+  // emp = työntekijä, jolle päiväystä yritetään tehdä.
+  // return = totta jos päiväystä ei löytynyt listasta, väärin jos löytyi.
+  function paivaEiMerkitty(merkittypaiva: Date, emp:Tyontekija) {
+   let eimerkitty = true;
+    emp.vuorot.map(vuoro => {
+      if (vuoro.paivays.getTime() === merkittypaiva.getTime()){
+        eimerkitty =  false;
+      }
+    })
+    return eimerkitty;
+  }
+  // renderöitävä osa sivustosta
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+  <>
+  <div>
+    Lisää työvuoro muodossa päivä/kuukausi/vuosi/työtunnit esim. 30/11/2026/8 
+    <ul>{listitems}</ul>
+  </div>
+  </>
   );
 }
+
+
