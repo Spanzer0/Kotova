@@ -91,7 +91,6 @@ export default function Employeelist() {
   // tunnus = työnyekijä id.
   // return = renderöitävä osa lomakkeesta
   function Lisays(tunnus:Tunnus) {
-    console.log(tunnus)
     // Lukija lomakkeen datalle ja sen lähetys sen työntekijän vuorolistaan
     // lähettävälle aliohjelmalle.
   function handleSubmit(formData:FormData) {

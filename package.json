@@ -1,15 +1,15 @@
 {
   "name": "kotova",
   "version": "0.1.0",
-  "homepage": "https://Spanzer0.github.io",
+  "homepage": "https://spanzer0.github.io/Kotova/",
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d build",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "predeploy": "touch out/.nojekyll",
+    "deploy": "gh-pages -d out --dotfiles"
   },
   "dependencies": {
     "next": "16.4.6",
